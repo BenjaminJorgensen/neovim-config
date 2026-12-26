@@ -1,6 +1,5 @@
 
 local linters = {
-    -- python = {'ruff'}
 }
 
 
@@ -8,10 +7,6 @@ local config = function()
     local nvimlint = require('lint');
 
 
-    local ruff = nvimlint.linters.ruff
-    ruff.args = vim.list_extend(ruff.args or {}, {
-        "--ignore", "D,T201"
-    })
 
     nvimlint.linters_by_ft = linters
 

@@ -1,51 +1,74 @@
 return {
     {
         'nvim-treesitter/nvim-treesitter',
+        branch = 'main',
         lazy = false,
         build = ':TSUpdate',
         config = function()
-            local tree_shitter = require("nvim-treesitter")
-            tree_shitter.install { 'lua', 'nix', 'jsx', 'typescript', 'html', "markdown", "markdown_inline"}
+            local ts = require('nvim-treesitter')
 
-            -- Highlighting
-            vim.api.nvim_create_autocmd('FileType', {
-                pattern = { '<filetype>' },
-                callback = function() vim.treesitter.start() end,
+            ts.install({
+                'lua',
+                'nix',
+                'javascript',
+                'tsx',
+                'typescript',
+                'html',
+                'markdown',
+                'markdown_inline',
+                'c',
+                'cpp',
             })
 
-            -- Tree Indenting
-            vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-        end
+            local group = vim.api.nvim_create_augroup('UserTreesitter', { clear = true })
+            vim.api.nvim_create_autocmd('FileType', {
+                group = group,
+                callback = function(args)
+                    -- Skip special/UI buffers (such as completion menus, popups, and terminals)
+                    if vim.bo[args.buf].buftype ~= '' then
+                        return
+                    end
+
+                    -- Resolve filetype to parser name and verify the parser is available
+                    local lang = vim.treesitter.language.get_lang(args.match)
+                    if not lang or not vim.treesitter.language.add(lang) then
+                        return
+                    end
+
+                    -- Start highlighting and enable experimental nvim-treesitter indentation
+                    vim.treesitter.start(args.buf, lang)
+                    vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+                end,
+            })
+        end,
     },
 
     {
-        "nvim-treesitter/nvim-treesitter-textobjects",
-        branch = "main",
+        'nvim-treesitter/nvim-treesitter-textobjects',
+        branch = 'main',
+        event = { 'BufReadPre', 'BufNewFile' },
         config = function()
-            local tree_shitter_object = require("nvim-treesitter-textobjects")
-            tree_shitter_object.setup {
+            require('nvim-treesitter-textobjects').setup({
                 select = {
                     lookahead = true,
-                }
-            }
+                },
+            })
 
-            vim.keymap.set({ "x", "o" }, "af", function()
-                require "nvim-treesitter-textobjects.select".select_textobject("@function.outer", "textobjects")
+            vim.keymap.set({ 'x', 'o' }, 'af', function()
+                require('nvim-treesitter-textobjects.select').select_textobject('@function.outer', 'textobjects')
             end)
-            vim.keymap.set({ "x", "o" }, "if", function()
-                require "nvim-treesitter-textobjects.select".select_textobject("@function.inner", "textobjects")
+            vim.keymap.set({ 'x', 'o' }, 'if', function()
+                require('nvim-treesitter-textobjects.select').select_textobject('@function.inner', 'textobjects')
             end)
-            vim.keymap.set({ "x", "o" }, "ac", function()
-                require "nvim-treesitter-textobjects.select".select_textobject("@class.outer", "textobjects")
+            vim.keymap.set({ 'x', 'o' }, 'ac', function()
+                require('nvim-treesitter-textobjects.select').select_textobject('@class.outer', 'textobjects')
             end)
-            vim.keymap.set({ "x", "o" }, "ic", function()
-                require "nvim-treesitter-textobjects.select".select_textobject("@class.inner", "textobjects")
+            vim.keymap.set({ 'x', 'o' }, 'ic', function()
+                require('nvim-treesitter-textobjects.select').select_textobject('@class.inner', 'textobjects')
             end)
-            -- You can also use captures from other query groups like `locals.scm`
-            vim.keymap.set({ "x", "o" }, "as", function()
-                require "nvim-treesitter-textobjects.select".select_textobject("@local.scope", "locals")
+            vim.keymap.set({ 'x', 'o' }, 'as', function()
+                require('nvim-treesitter-textobjects.select').select_textobject('@local.scope', 'locals')
             end)
         end,
-        event = { 'BufReadPre', 'BufNewFile' },
     },
 }

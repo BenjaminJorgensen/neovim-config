@@ -53,3 +53,8 @@ vim.opt.scrolloff = 10
 vim.opt.expandtab = true
 vim.opt.list = true
 vim.opt.listchars = { tab = '» ', trail = '·', lead = '·'}
+
+--==================================================
+-- Undo / Redo
+--==================================================
+vim.opt.undofile = true
